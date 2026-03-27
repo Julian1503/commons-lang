@@ -72,7 +72,12 @@ class FieldUtilsTest extends AbstractLangTest {
     @Annotated
     private PrivatelyShadowedChild privatelyShadowedChild;
     private final Class<? super PublicChild> parentClass = PublicChild.class.getSuperclass();
-
+    private static class PublicStaticFinalFixture {
+        public static final int A = 1;
+        public static int B = 2;
+        public final int C = 3;
+        protected static final int D = 4;
+    }
     /**
      * Reads the {@code @deprecated} notice on {@link FieldUtils#removeFinalModifier(Field, boolean)}.
      *
@@ -370,6 +375,72 @@ class FieldUtilsTest extends AbstractLangTest {
     @Test
     void testGetFieldsWithAnnotationNullPointerException3() {
         assertNullPointerException(() -> FieldUtils.getFieldsWithAnnotation(null, null));
+    }
+
+    @Test
+    void testIsPublicStaticFinalNull() {
+        assertFalse(FieldUtils.isPublicStaticFinal(null));
+    }
+
+    @Test
+    void testIsPublicStaticFinalTrue() throws Exception {
+        final Field field = PublicStaticFinalFixture.class.getField("A");
+        assertTrue(FieldUtils.isPublicStaticFinal(field));
+    }
+
+    @Test
+    void testIsPublicStaticFinalFalseNotFinal() throws Exception {
+        final Field field = PublicStaticFinalFixture.class.getField("B");
+        assertFalse(FieldUtils.isPublicStaticFinal(field));
+    }
+
+    @Test
+    void testIsPublicStaticFinalFalseNotStatic() throws Exception {
+        final Field field = PublicStaticFinalFixture.class.getField("C");
+        assertFalse(FieldUtils.isPublicStaticFinal(field));
+    }
+
+    @Test
+    void testIsPublicStaticFinalFalseNotPublic() throws Exception {
+        final Field field = PublicStaticFinalFixture.class.getDeclaredField("D");
+        assertFalse(FieldUtils.isPublicStaticFinal(field));
+    }
+
+    @Test
+    void testGetFieldsListPublicStaticFinal() throws Exception {
+        final List<Field> fields = FieldUtils.getFieldsListPublicStaticFinal(StaticContainer.class);
+        assertEquals(1, fields.size());
+        assertEquals(StaticContainer.class.getDeclaredField("IMMUTABLE_PUBLIC"), fields.get(0));
+    }
+
+    @Test
+    void testGetFieldsPublicStaticFinal() throws Exception {
+        final Field[] fields = FieldUtils.getFieldsPublicStaticFinal(StaticContainer.class);
+        assertEquals(1, fields.length);
+        assertEquals(StaticContainer.class.getDeclaredField("IMMUTABLE_PUBLIC"), fields[0]);
+    }
+
+    @Test
+    void testGetFieldsListPublicStaticFinalWithInheritance() throws Exception {
+        final List<Field> fields = FieldUtils.getFieldsListPublicStaticFinal(StaticContainerChild.class);
+        assertEquals(1, fields.size());
+        assertEquals(StaticContainer.class.getDeclaredField("IMMUTABLE_PUBLIC"), fields.get(0));
+    }
+
+    @Test
+    void testGetFieldsPublicStaticFinalEmpty() {
+        assertArrayEquals(ArrayUtils.EMPTY_FIELD_ARRAY, FieldUtils.getFieldsPublicStaticFinal(Object.class));
+        assertEquals(0, FieldUtils.getFieldsListPublicStaticFinal(Object.class).size());
+    }
+
+    @Test
+    void testGetFieldsListPublicStaticFinalNullPointerException() {
+        assertNullPointerException(() -> FieldUtils.getFieldsListPublicStaticFinal(null));
+    }
+
+    @Test
+    void testGetFieldsPublicStaticFinalNullPointerException() {
+        assertNullPointerException(() -> FieldUtils.getFieldsPublicStaticFinal(null));
     }
 
     @Test
