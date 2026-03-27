@@ -25,9 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.lang.reflect.Field;
 import java.nio.file.Paths;
 import java.util.function.Supplier;
 
+import org.apache.commons.lang3.reflect.FieldUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.ThrowingSupplier;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -849,6 +851,17 @@ class SystemPropertiesTest {
     void testIsPropertySetEdges() {
         assertFalse(SystemProperties.isPropertySet(StringUtils.NULL));
         assertFalse(SystemProperties.isPropertySet(StringUtils.EMPTY));
+    }
+
+    @Test
+    void testAllFieldsArePublicStaticFinalConstants() {
+        Field[] allFields = FieldUtils.getAllFields(SystemProperties.class);
+
+        for(Field field : allFields) {
+            if(!field.getName().equals("$jacocoData")) {
+                assertTrue(FieldUtils.isPublicStaticFinal(field));
+            }
+        }
     }
 
 }

@@ -261,6 +261,55 @@ public class FieldUtils {
     }
 
     /**
+     * Gets all fields of the given class and its parents (if any) that are
+     * {@code public}, {@code static}, and {@code final}.
+     *
+     * @param cls
+     *            the {@link Class} to query.
+     * @return a list of matching fields (possibly empty).
+     * @throws NullPointerException
+     *            if the class is {@code null}.
+     * @since 3.21.0
+     */
+    public static List<Field> getFieldsListPublicStaticFinal(final Class<?> cls) {
+        return getAllFieldsList(cls).stream().filter(FieldUtils::isPublicStaticFinal).collect(Collectors.toList());
+    }
+
+    /**
+     * Gets all fields of the given class and its parents (if any) that are
+     * {@code public}, {@code static}, and {@code final}.
+     *
+     * @param cls
+     *            the {@link Class} to query.
+     * @return an array of matching fields (possibly empty).
+     * @throws NullPointerException
+     *            if the class is {@code null}.
+     * @since 3.21.0
+     */
+    public static Field[] getFieldsPublicStaticFinal(final Class<?> cls) {
+        return getFieldsListPublicStaticFinal(cls).toArray(ArrayUtils.EMPTY_FIELD_ARRAY);
+    }
+
+    /**
+     * Tests whether the given {@link Field} is declared with the
+     * {@code public}, {@code static}, and {@code final} modifiers.
+     * <p>
+     * This method checks only the field modifiers. It does not infer
+     * stronger "constant" semantics, such as immutability of the field's value.
+     * </p>
+     *
+     * @param field
+     *            the field to test, may be {@code null}.
+     * @return {@code true} if {@code field} is non-null and has all three
+     *         modifiers ({@code public}, {@code static}, and {@code final});
+     *         {@code false} otherwise.
+     * @since 3.21.0
+     */
+    public static boolean isPublicStaticFinal(final Field field) {
+        return field != null && Modifier.isPublic(field.getModifiers()) && Modifier.isStatic(field.getModifiers()) && Modifier.isFinal(field.getModifiers());
+    }
+
+    /**
      * Reads the named {@code public} {@link Field}. Only the class of the specified object will be considered.
      *
      * @param target
